@@ -55,9 +55,12 @@ body.dragging{cursor:col-resize;user-select:none}
 #map{min-height:300px}
 .status{padding:10px 16px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
 .status.err{color:var(--accent)}
-.legend{display:flex;gap:14px;padding:8px 16px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:8px 16px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
 .legend button{display:flex;align-items:center;gap:5px;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:999px;padding:2px 8px;min-height:28px;font-size:12px;font-weight:400}
 .legend button:hover{border-color:var(--line)}.legend button.off{opacity:.45;text-decoration:line-through}.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.popup .hotline{font-size:12px;color:#e0218a;font-weight:600;margin-top:4px}
+.legend .mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-right:4px}
+.legend .mode button{border-radius:0;padding:2px 10px;border:0}.legend .mode button.on{background:var(--line);color:var(--ink);font-weight:600}
 .sp{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:2px 12px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
 .sp:hover,.sp.on{background:light-dark(#f3ecdd,#232b2e)}
 .thumb{width:60px;height:60px;border-radius:8px;object-fit:cover;background:var(--line);border-left:4px solid;grid-row:span 2}
@@ -183,7 +186,7 @@ dialog p{margin:0 0 12px}
   <div id="rareView">
   <div class="banner" id="banner" hidden data-en="You're looking at &lt;b&gt;demo data&lt;/b&gt; (made-up sightings). &lt;button id=&quot;bannerBtn&quot;&gt;Paste a free eBird key to see real sightings&lt;/button&gt;&lt;a href=&quot;guide-en.html#start&quot;&gt;How do I get one?&lt;/a&gt;">目前顯示的是<b>示範資料</b>（虛構紀錄）。<button id="bannerBtn">貼上免費 eBird 金鑰，看真實鳥況</button><a href="guide.html#start">怎麼申請？</a></div>
   <div class="status" id="status">提示：搜尋地點、選常用地點，或直接點地圖，都能換搜尋中心。</div>
-  <div class="legend" id="legend" title="點一下隱藏／顯示"><button data-age="fresh"><i style="background:#d2452b"></i>今天/昨天</button><button data-age="mid"><i style="background:#e89a2c"></i>2–4 天</button><button data-age="old"><i style="background:#8a9a92"></i>更早</button></div>
+  <div class="legend" id="legend"><span class="mode" title="地圖圓點的顏色依據"><button data-mode="age">依天數</button><button data-mode="hot">依熱度</button></span><span id="lgAge" style="display:contents" title="點一下隱藏／顯示"><button data-age="fresh"><i style="background:#d2452b"></i>今天/昨天</button><button data-age="mid"><i style="background:#e89a2c"></i>2–4 天</button><button data-age="old"><i style="background:#8a9a92"></i>更早</button></span><span id="lgHot" style="display:none" title="熱度 = 這個地點的稀有鳥種數，越新鮮的紀錄分數越高。點一下隱藏／顯示"><button data-hot="hot"><i style="background:#e0218a"></i>熱門</button><button data-hot="warm"><i style="background:#9c6ade"></i>普通</button><button data-hot="low"><i style="background:#6f8597"></i>零星</button></span></div>
   <div id="list"></div>
   </div>
   <div id="checkView" hidden>
@@ -287,7 +290,7 @@ const EN = {
  '鳥名':'Bird names','中文優先':'Chinese first','只看新種':'Lifers only','設定':'Settings','說明':'Help',
  '稀有鳥':'Rare birds','我的鳥種清單':'My checklist',
  '提示：搜尋地點、選常用地點，或直接點地圖，都能換搜尋中心。':'Tip: search a place, pick a saved place, or click the map to move the search center.',
- '今天/昨天':'Today/yesterday','2–4 天':'2–4 days','更早':'Older',
+ '今天/昨天':'Today/yesterday','依天數':'By age','依熱度':'By hotness','熱門':'Hot','普通':'Warm','零星':'Few','地圖圓點的顏色依據':'What the dot colours mean','熱度 = 這個地點的稀有鳥種數，越新鮮的紀錄分數越高。點一下隱藏／顯示':'Hotness = number of rare species at the spot, fresher reports count more. Click to hide / show','（熱度圖例隱藏了 {n} 個地點）':' ({n} spots hidden by legend)','熱度 {s} · {n} 種稀有鳥':'Hotness {s} · {n} rare species','2–4 天':'2–4 days','更早':'Older',
  '尚未選擇地區':'No region selected','選擇地區':'Choose region','搜尋中文、英文或學名':'Search by name or scientific name',
  '篩選':'Filter','全部':'All','還沒看過':'Not seen yet','已看過':'Seen',
  '🎯 目標鳥（近 30 天有人看到、我還沒看過）':'🎯 Targets (reported in the last 30 days, not yet seen by me)',
@@ -585,14 +588,26 @@ const popOpts = () => { const small = innerWidth < 760, h = $('map').clientHeigh
           ...(small || h < 460 ? {maxHeight: Math.max(150, h - 80)} : {})}; };
 let lastRaw = [], hideAge = new Set(JSON.parse(store.get('hideAge') || '[]'));
 const ageOf = d => d <= 1 ? 'fresh' : d <= 4 ? 'mid' : 'old';
+// 熱度：每個地點把稀有鳥種加總，越新鮮權重越高（今天/昨天 1、2–4 天 0.6、更早 0.3）
+let colorMode = store.get('colorMode') || 'age', hideHot = new Set(JSON.parse(store.get('hideHot') || '[]'));
+const HOTC = {hot:'#e0218a', warm:'#9c6ade', low:'#6f8597'};
+const hotScore = list => { const best = {}; list.forEach(o => { const k = gkey(o); best[k] = Math.min(best[k] ?? 99, o.days); });
+  const ks = Object.keys(best); return {n:ks.length, s:ks.reduce((t,k) => t + (best[k] <= 1 ? 1 : best[k] <= 4 ? .6 : .3), 0)}; };
+const hotTier = s => s >= 3 ? 'hot' : s >= 1.5 ? 'warm' : 'low';
 function render(rows){
   lastRaw = rows;
   rows.forEach(o => { o.km = km(center.lat, center.lng, o.lat, o.lng); o.days = daysAgo(o.obsDt); });
   const total = rows.length;
   if ($('onlyNew').checked && life.size) rows = rows.filter(isNew);
   const beforeAge = rows.length;
-  if (hideAge.size) rows = rows.filter(o => !hideAge.has(ageOf(o.days)));
-  const ageHidden = beforeAge - rows.length;
+  const hot = colorMode === 'hot', locHot = {};
+  let hotHidden = 0;
+  if (hot) {   // 熱度模式：先算每個地點的熱度，再依圖例隱藏整個地點
+    const bl = {}; rows.forEach(o => (bl[o.locId] ||= []).push(o));
+    Object.entries(bl).forEach(([id, l]) => { const h = hotScore(l); h.t = hotTier(h.s); locHot[id] = h; if (hideHot.has(h.t)) hotHidden++; });
+    if (hideHot.size) rows = rows.filter(o => !hideHot.has(locHot[o.locId].t));
+  } else if (hideAge.size) rows = rows.filter(o => !hideAge.has(ageOf(o.days)));
+  const ageHidden = hot ? 0 : beforeAge - rows.length;
 
   // 依鳥種分組（清單用）
   const bySp = {}; rows.forEach(o => (bySp[gkey(o)] ||= []).push(o));
@@ -627,8 +642,10 @@ function render(rows){
     shareTxt[o0.locId] = `📍 ${o0.locName}${o0.locationPrivate ? tr('（可能是私人地點）') : ''}\n` +
       items.map(o => `• ${o.comName}${o.maxN ? ` ×${o.maxN}` : ''}（${ago(o.days)}）`).join('\n') +
       `\n${tr('Google 地圖')}: ${navUrl(o0.lat, o0.lng, 'google')}\n${tr('Apple 地圖')}: ${navUrl(o0.lat, o0.lng, 'apple')}\n${tr('— 來自稀有鳥地圖')} ${location.origin}${location.pathname}`;
-    const m = L.circleMarker([o0.lat,o0.lng], {radius:7+Math.min(items.length,5)*1.5, color:'#fff', weight:2, fillColor:color(f), fillOpacity:.9})
-      .bindPopup(html, popOpts()).addTo(layer);
+    const h = locHot[o0.locId];
+    const m = L.circleMarker([o0.lat,o0.lng], {radius:7+Math.min(items.length,5)*1.5, color:'#fff', weight:2, fillColor:hot ? HOTC[h.t] : color(f), fillOpacity:.9})
+      .bindPopup(hot ? html.replace('<ul>', `<div class="hotline">${tr('熱度 {s} · {n} 種稀有鳥', {s:h.s.toFixed(1), n:h.n})}</div><ul>`) : html, popOpts()).addTo(layer);
+    if (hot && h.t === 'hot') m.bringToFront();
     items.forEach(o => (markers[o.key] ||= []).push(m));
   });
 
@@ -641,7 +658,7 @@ function render(rows){
     </div>`).join('') : `<div class="empty">${tr('這個範圍內目前沒有稀有鳥紀錄。試試把半徑或天數調大。')}</div>`;
   const byRegion = $('scope').value === 'region' && region && !demo;
   if (byRegion && layer.getLayers().length) map.fitBounds(L.featureGroup(layer.getLayers()).getBounds().pad(.2), {maxZoom:11});
-  status(`${demo?tr('【示範資料】'):tr('【eBird 即時資料】')}${byRegion ? tr('全{r}：', {r:region.name}) : ''}${tr('{g} 種稀有鳥，{n} 筆紀錄', {g:groups.length, n:rows.length})}${beforeAge<total?tr('（已濾掉 {n} 筆看過的）', {n:total-beforeAge}):''}${ageHidden ? tr('（圖例隱藏了 {n} 筆）', {n:ageHidden}) : ''}${tr(' · 點鳥種看雌雄照片')}`);
+  status(`${demo?tr('【示範資料】'):tr('【eBird 即時資料】')}${byRegion ? tr('全{r}：', {r:region.name}) : ''}${tr('{g} 種稀有鳥，{n} 筆紀錄', {g:groups.length, n:rows.length})}${beforeAge<total?tr('（已濾掉 {n} 筆看過的）', {n:total-beforeAge}):''}${ageHidden ? tr('（圖例隱藏了 {n} 筆）', {n:ageHidden}) : ''}${hotHidden && hideHot.size ? tr('（熱度圖例隱藏了 {n} 個地點）', {n:hotHidden}) : ''}${tr(' · 點鳥種看雌雄照片')}`);
   if (scopeNote) { scopeNote = false; $('status').textContent = tr('已切回「以中心點畫圓」，顯示新位置附近的鳥。') + ' ' + $('status').textContent; }
   loadThumbs();
 }
@@ -780,6 +797,18 @@ document.querySelectorAll('#legend [data-age]').forEach(b => {
     if (hideAge.size === 3) hideAge.delete(a);      // 至少留一種顯示，不能三種全部隱藏
     store.set('hideAge', JSON.stringify([...hideAge]));
     document.querySelectorAll('#legend [data-age]').forEach(x => x.classList.toggle('off', hideAge.has(x.dataset.age)));
+    if (lastRaw.length) render(lastRaw); };
+});
+const applyMode = () => { document.querySelectorAll('#legend [data-mode]').forEach(x => x.classList.toggle('on', x.dataset.mode === colorMode));
+  $('lgAge').style.display = colorMode === 'age' ? 'contents' : 'none'; $('lgHot').style.display = colorMode === 'hot' ? 'contents' : 'none'; };
+document.querySelectorAll('#legend [data-mode]').forEach(b => b.onclick = () => { colorMode = b.dataset.mode; store.set('colorMode', colorMode); applyMode(); if (lastRaw.length) render(lastRaw); });
+applyMode();
+document.querySelectorAll('#legend [data-hot]').forEach(b => {
+  b.classList.toggle('off', hideHot.has(b.dataset.hot));
+  b.onclick = () => { const a = b.dataset.hot; hideHot.has(a) ? hideHot.delete(a) : hideHot.add(a);
+    if (hideHot.size === 3) hideHot.delete(a);
+    store.set('hideHot', JSON.stringify([...hideHot]));
+    document.querySelectorAll('#legend [data-hot]').forEach(x => x.classList.toggle('off', hideHot.has(x.dataset.hot)));
     if (lastRaw.length) render(lastRaw); };
 });
 $('back').onchange = () => { store.set('back', $('back').value); load(); };
