@@ -593,7 +593,7 @@ let colorMode = store.get('colorMode') || 'age', hideHot = new Set(JSON.parse(st
 const HOTC = {hot:'#e0218a', warm:'#9c6ade', low:'#6f8597'};
 const hotScore = list => { const best = {}; list.forEach(o => { const k = gkey(o); best[k] = Math.min(best[k] ?? 99, o.days); });
   const ks = Object.keys(best); return {n:ks.length, s:ks.reduce((t,k) => t + (best[k] <= 1 ? 1 : best[k] <= 4 ? .6 : .3), 0)}; };
-const hotTier = s => s >= 2.5 ? 'hot' : s >= 1.2 ? 'warm' : 'low';
+const hotTier = s => s >= 2.2 ? 'hot' : s >= 1.2 ? 'warm' : 'low';
 function render(rows){
   lastRaw = rows;
   rows.forEach(o => { o.km = km(center.lat, center.lng, o.lat, o.lng); o.days = daysAgo(o.obsDt); });
