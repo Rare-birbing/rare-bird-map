@@ -318,7 +318,7 @@ const EN = {
  '金鑰無效，請到「設定」重新貼上':'Invalid key — paste it again in Settings',
  'eBird 看不懂這次的查詢{why}。試著重新點一下地圖、或用搜尋換個位置。':"eBird couldn't read this query{why}. Try clicking the map again or searching for a place.",
  'eBird 暫時連不上（錯誤 {s}），稍後再試':'eBird is unavailable (error {s}). Please try again later.',
- '讀取中…':'Loading…','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
+ '讀取中…':'Loading…','讀取中…eBird 今天回應比較慢，再等一下':'Loading… eBird is slow right now, hang on','eBird 回應太慢（超過 60 秒），請稍後再試':'eBird took too long (over 60 s), please try again later','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
  '讀取失敗':'Loading failed','（可能是網路問題，或瀏覽器擋下了連線）':' (network problem, or the browser blocked the connection)',
  '距離 {d} km · 點地名導航、點鳥名看 eBird 清單':'{d} km away · tap the place for directions, a bird for its eBird checklist',
  '鳥種（依數量排序）':'Species (by count)','數量':'Count','審核':'Review',' · {n} 筆回報':' · {n} reports',
@@ -548,16 +548,22 @@ async function fetchEbird(){
     const p = new URLSearchParams(byRegion ? {back:$('back').value, detail:'full', sppLocale:loc}
       : {lat:center.lat.toFixed(3), lng:center.lng.toFixed(3), dist:$('dist').value, back:$('back').value, detail:'full', sppLocale:loc});
     const url = byRegion ? `https://api.ebird.org/v2/data/obs/${region.code}/recent/notable?` : 'https://api.ebird.org/v2/data/obs/geo/recent/notable?';
-    const r = await fetch(url + p, {headers:{'X-eBirdApiToken':key}});
+    const c = new AbortController(), to = setTimeout(() => c.abort(), 60000);   // 60 秒還沒回就放棄，不要一直卡在讀取中
+    let r;
+    try { r = await fetch(url + p, {headers:{'X-eBirdApiToken':key}, signal:c.signal}); }
+    catch(e) { throw new Error(e.name === 'AbortError' ? tr('eBird 回應太慢（超過 60 秒），請稍後再試') : e.message); }
+    finally { clearTimeout(to); }
     if (r.status===401 || r.status===403) throw new Error(tr('金鑰無效，請到「設定」重新貼上'));
     if (r.status === 400) { let why = ''; try { why = (await r.json()).errors?.[0]?.title || ''; } catch {}
       throw new Error(tr('eBird 看不懂這次的查詢{why}。試著重新點一下地圖、或用搜尋換個位置。', {why: why ? ` (${why})` : ''})); }
     if (!r.ok) throw new Error(tr('eBird 暫時連不上（錯誤 {s}），稍後再試', {s:r.status}));
     return r.json();
   };
-  const en = await get('en');            // eBird 的繁中名只涵蓋台灣鳥種，所以中英都抓來對照
-  if ($('lang').value !== 'zh') return en;
-  const zh = await get('zh'), zhName = {};
+  // eBird 的繁中名只涵蓋台灣鳥種，所以中英都抓來對照；兩個請求同時送，等待時間減半
+  const wantZh = $('lang').value === 'zh';
+  const [en, zh] = await Promise.all([get('en'), wantZh ? get('zh') : null]);
+  if (!wantZh) return en;
+  const zhName = {};
   zh.forEach(o => zhName[o.speciesCode] = o.comName);
   en.forEach(o => { const z = zhName[o.speciesCode]; o.enName = o.comName; if (z && z !== o.comName) o.comName = z; });
   return en;
@@ -574,12 +580,13 @@ async function load(){
     return status(tr('歡迎！先告訴我你想看哪裡的鳥。'));
   }
   status(tr('讀取中…'));
+  const slow = setTimeout(() => { if ($('status').textContent === tr('讀取中…')) status(tr('讀取中…eBird 今天回應比較慢，再等一下')); }, 8000);
   try { render(demo ? sampleData() : await fetchEbird()); }
   catch(e) {
     layer.clearLayers(); groups = []; markers = {};
     $('list').innerHTML = `<div class="empty">${tr('{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。', {label:esc(labelOf(center.label))})}</div>`;
     status((e.message||tr('讀取失敗')) + (e instanceof TypeError ? tr('（可能是網路問題，或瀏覽器擋下了連線）') : ''), true);
-  }
+  }  clearTimeout(slow);
 }
 
 // ===== ⑤ 整理 + 畫出來 =====
