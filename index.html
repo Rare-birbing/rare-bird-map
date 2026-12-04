@@ -118,7 +118,7 @@ body.dragging{cursor:col-resize;user-select:none}
 @media(max-width:600px){.popup li{grid-template-columns:minmax(0,1fr) 36px 52px 40px}.popup .ok,.popup li.head .okh{display:none}}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);max-width:460px;width:calc(100% - 32px);padding:20px}
 dialog::backdrop{background:rgba(0,0,0,.4)}
-.chklist{display:grid;gap:6px;max-height:60vh;overflow:auto}
+.chklist{display:grid;gap:6px;max-height:60vh;overflow:auto;outline:none}
 .chklist a.chk{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
 .chklist a.chk:hover{border-color:var(--accent)}
 .chklist .cnt{font-size:22px;font-weight:700;text-align:center;color:var(--accent);line-height:1}.chklist .cnt small{display:block;font-size:10px;font-weight:400;color:var(--muted);margin-top:3px}
