@@ -41,6 +41,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .search input{width:240px}
 .tools{display:contents}
 #toolsBtn{display:none}
+.more{position:relative}.moreMenu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:130px;box-shadow:0 8px 24px rgba(0,0,0,.18);flex-direction:column;gap:4px}
+.more.open .moreMenu{display:flex}.moreMenu a,.moreMenu button{display:block;text-align:left;width:100%;font-size:15px;color:var(--ink);text-decoration:none;border:0;border-radius:8px;padding:8px 12px;background:transparent}.moreMenu a:hover,.moreMenu button:hover{background:var(--line)}
+#moreBtn{font-size:18px;line-height:1;padding:6px 12px}
 #results{position:absolute;top:100%;left:0;right:0;z-index:2000;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:4px;max-height:280px;overflow:auto;display:none}
 #results div{padding:8px 10px;cursor:pointer;border-bottom:1px solid var(--line);font-size:14px}
 #results div:hover{background:var(--bg)}
@@ -58,6 +61,7 @@ body.dragging{cursor:col-resize;user-select:none}
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;padding:8px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
 .legend button{display:flex;align-items:center;gap:5px;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:999px;padding:2px 6px;min-height:28px;font-size:12px;font-weight:400}
 .legend button:hover{border-color:var(--line)}.legend button.off{opacity:.45;text-decoration:line-through}.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.popup .demo-nm{cursor:pointer;text-decoration:underline dotted}.popup .demo-hint{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fdf0dc;color:#5a4320;font-size:12px;white-space:normal}.popup .demo-hint button{margin-left:6px;min-height:28px;padding:2px 10px;font-size:12px}
 .popup .hotline{font-size:12px;color:#e0218a;font-weight:600;margin-top:4px}
 .legend .mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-right:4px}
 .legend .mode button{border-radius:0;padding:2px 10px;border:0}.legend .mode button.on{background:var(--line);color:var(--ink);font-weight:600}
@@ -157,6 +161,7 @@ dialog p{margin:0 0 12px}
  .tools{display:none;order:6;flex:1 1 100%;flex-wrap:wrap;gap:8px;padding-top:4px}
  header.open .tools{display:flex}
  .tools .row{gap:8px 12px}
+ #moreBtn{display:none}.moreMenu{display:flex;position:static;flex-direction:row;border:0;box-shadow:none;padding:0;background:transparent;min-width:0}.moreMenu a,.moreMenu button{width:auto;border:1px solid var(--line)}
 }
 </style>
 </head>
@@ -182,8 +187,8 @@ dialog p{margin:0 0 12px}
   <label><input type="checkbox" id="onlyNew"> 只看新種</label>
   <button class="ghost" id="settings">設定</button>
   <button class="ghost" id="uiSwitch" title="Switch language / 切換語言">EN</button>
-  <a href="guide.html" class="ghost" style="font-size:15px;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px">說明</a>
-  <button class="ghost" id="contactBtn">聯絡我</button>
+  <div class="more" id="more"><button class="ghost" id="moreBtn" aria-expanded="false" aria-haspopup="true" title="說明、聯絡我">⋯</button>
+   <div class="moreMenu" id="moreMenu"><a href="guide.html" class="ghost">說明</a><button class="ghost" id="contactBtn">聯絡我</button></div></div>
  </div>
  </div>
 </header>
@@ -332,7 +337,7 @@ const EN = {
  '金鑰無效，請到「設定」重新貼上':'Invalid key — paste it again in Settings',
  'eBird 看不懂這次的查詢{why}。試著重新點一下地圖、或用搜尋換個位置。':"eBird couldn't read this query{why}. Try clicking the map again or searching for a place.",
  'eBird 暫時連不上（錯誤 {s}），稍後再試':'eBird is unavailable (error {s}). Please try again later.',
- '讀取中…':'Loading…',' 等 {n} 處':' + {m} more','「我的鳥種清單」要用 eBird 金鑰才能下載，先在下面貼上金鑰。':'My checklist needs an eBird key to download the species list — paste one below first.','距離 {d} km · 點地名導航、點鳥名選 eBird 清單':'{d} km away · tap the place to navigate, a bird to pick an eBird checklist','{loc} · {n} 份清單有記錄':'{loc} · on {n} checklists','種':'spp.','左邊數字＝那份清單記錄了幾種鳥。點一下打開 eBird 清單。':'The number on the left is how many species that checklist has. Tap to open it on eBird.','讀取中…eBird 今天回應比較慢，再等一下':'Loading… eBird is slow right now, hang on','eBird 回應太慢（超過 60 秒），請稍後再試':'eBird took too long (over 60 s), please try again later','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
+ '讀取中…':'Loading…','{n} 分鐘前':'{n} min ago','{n} 小時前':'{n} h ago','先顯示 {t} 的資料，正在向 eBird 更新…':'Showing data from {t} while updating from eBird…','eBird 暫時連不上，目前顯示的是 {t} 的資料。':"Can't reach eBird right now — showing data from {t}.",'說明、聯絡我':'Help, contact','這是示範資料，沒有真的 eBird 清單。貼上免費金鑰後，點鳥名就能看每一份紀錄。':'This is demo data, so there are no real eBird checklists. Paste a free key and tapping a bird shows every report.','貼上金鑰':'Paste key',' 等 {n} 處':' + {m} more','「我的鳥種清單」要用 eBird 金鑰才能下載，先在下面貼上金鑰。':'My checklist needs an eBird key to download the species list — paste one below first.','距離 {d} km · 點地名導航、點鳥名選 eBird 清單':'{d} km away · tap the place to navigate, a bird to pick an eBird checklist','{loc} · {n} 份清單有記錄':'{loc} · on {n} checklists','種':'spp.','左邊數字＝那份清單記錄了幾種鳥。點一下打開 eBird 清單。':'The number on the left is how many species that checklist has. Tap to open it on eBird.','讀取中…eBird 今天回應比較慢，再等一下':'Loading… eBird is slow right now, hang on','eBird 回應太慢（超過 60 秒），請稍後再試':'eBird took too long (over 60 s), please try again later','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
  '讀取失敗':'Loading failed','（可能是網路問題，或瀏覽器擋下了連線）':' (network problem, or the browser blocked the connection)',
  '距離 {d} km · 點地名導航、點鳥名看 eBird 清單':'{d} km away · tap the place for directions, a bird for its eBird checklist',
  '鳥種（依數量排序）':'Species (by count)','數量':'Count','審核':'Review',' · {n} 筆回報':' · {n} reports',
@@ -401,7 +406,7 @@ if (UI === 'en') {     // 換掉網頁上固定的中文
 }
 
 // 瀏覽器儲存空間有上限（約 5MB）。存滿時先清掉可以重新下載的快取（地區清單、照片），再存一次，免得打勾紀錄存不進去
-const freeCache = keep => { try { Object.keys(localStorage).filter(k => (k.startsWith('reg:') && k !== keep) || k === 'photos').forEach(k => localStorage.removeItem(k)); } catch {} };
+const freeCache = keep => { try { Object.keys(localStorage).filter(k => (k.startsWith('reg:') && k !== keep) || k === 'photos' || k === 'lastObs').forEach(k => localStorage.removeItem(k)); } catch {} };
 const store = { get:k=>{try{return localStorage.getItem(k)}catch{return null}},
   set:(k,v)=>{ try { localStorage.setItem(k,v); return true; } catch { freeCache(k); try { localStorage.setItem(k,v); return true; } catch { return false; } } } };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -498,6 +503,12 @@ map.on('popupopen', async e => {
   map.getContainer().classList.add('pop-open');   // 手機上暫時藏起縮放和圖層按鈕，免得蓋住視窗標題
   setTimeout(() => fitPopup(e.popup), 350); setTimeout(() => fitPopup(e.popup), 1600);   // 第二次是等飛行動畫結束後再確認
   const sb = e.popup.getElement().querySelector('.share'); if (sb) sb.onclick = () => doShare(sb);
+  e.popup.getElement().querySelectorAll('.demo-nm').forEach(b => b.onclick = () => {
+    const el = e.popup.getElement(); if (el.querySelector('.demo-hint')) return;
+    const h = document.createElement('div'); h.className = 'demo-hint';
+    h.innerHTML = `${tr('這是示範資料，沒有真的 eBird 清單。貼上免費金鑰後，點鳥名就能看每一份紀錄。')} <button>${tr('貼上金鑰')}</button>`;
+    h.querySelector('button').onclick = () => { map.closePopup(); $('bannerBtn').click(); };
+    el.querySelector('.popup ul').before(h); });
   e.popup.getElement().querySelectorAll('a[data-chk]').forEach(a => a.onclick = ev => { ev.preventDefault(); openChk(a.dataset.chk, a.textContent); });
   e.popup.getElement().querySelectorAll('img[data-sci]').forEach(img => img.onclick = () => openThumb(img.dataset.sci, img.closest('li')?.querySelector('.nm a,.nm b')?.textContent || ''));
   for (const img of e.popup.getElement().querySelectorAll('img[data-sci]')) {
@@ -626,6 +637,7 @@ async function fetchEbird(){
   return en;
 }
 
+let loadSeq = 0;
 async function load(){
   $('where').textContent = labelOf(center.label);
   if (!store.get('key')) demo = true;          // 還沒有金鑰：先看示範資料，不要一打開就跳設定
@@ -636,10 +648,25 @@ async function load(){
     $('list').innerHTML = `<div class="empty">${tr('先選一個位置：按「📍 我的位置」、在上方搜尋地點，或直接點地圖。')}</div>`;
     return status(tr('歡迎！先告訴我你想看哪裡的鳥。'));
   }
-  status(tr('讀取中…'));
-  const slow = setTimeout(() => { if ($('status').textContent === tr('讀取中…')) status(tr('讀取中…eBird 今天回應比較慢，再等一下')); }, 8000);
-  try { render(demo ? sampleData() : await fetchEbird()); }
+  const seq = ++loadSeq;
+  // 記住上一次成功的結果：同樣的查詢先把舊資料畫出來，新的抓到再換掉（eBird 很慢時不用乾等）
+  const qkey = JSON.stringify([$('scope').value === 'region' && region ? region.code : [center.lat.toFixed(3), center.lng.toFixed(3), $('dist').value], $('back').value, $('lang').value]);
+  let cached = null;
+  if (!demo) { try { const c = JSON.parse(store.get('lastObs') || 'null'); if (c && c.k === qkey && Date.now() - c.t < 12*36e5) cached = c; } catch {} }
+  const mins = () => Math.max(1, Math.round((Date.now() - cached.t) / 6e4));
+  const oldNote = () => mins() < 60 ? tr('{n} 分鐘前', {n:mins()}) : tr('{n} 小時前', {n:Math.round(mins()/60)});
+  if (cached) { render(JSON.parse(cached.rows)); status(tr('先顯示 {t} 的資料，正在向 eBird 更新…', {t:oldNote()})); }
+  else status(tr('讀取中…'));
+  const slow = setTimeout(() => { if (!cached && $('status').textContent === tr('讀取中…')) status(tr('讀取中…eBird 今天回應比較慢，再等一下')); }, 8000);
+  try {
+    const rows = demo ? sampleData() : await fetchEbird();
+    if (seq !== loadSeq) return;                 // 這段時間使用者又換了位置或條件，丟掉這次的結果
+    if (!demo) store.set('lastObs', JSON.stringify({k:qkey, t:Date.now(), rows:JSON.stringify(rows)}));
+    render(rows);
+  }
   catch(e) {
+    if (seq !== loadSeq) return;
+    if (cached) { status(tr('eBird 暫時連不上，目前顯示的是 {t} 的資料。', {t:oldNote()}), true); clearTimeout(slow); return; }
     layer.clearLayers(); groups = []; markers = {};
     $('list').innerHTML = `<div class="empty">${tr('{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。', {label:esc(labelOf(center.label))})}</div>`;
     status((e.message||tr('讀取失敗')) + (e instanceof TypeError ? tr('（可能是網路問題，或瀏覽器擋下了連線）') : ''), true);
@@ -700,7 +727,7 @@ function render(rows){
     // 地點名稱 → 導航；鳥名 → 那張 eBird 清單；右邊放小圖
     const html = `<div class="popup">${navLinks(o0.lat, o0.lng, o0.locName)}<br><small>${tr('距離 {d} km · 點地名導航、點鳥名選 eBird 清單', {d:o0.km.toFixed(1)})}</small>${o0.locationPrivate?`<div class="priv">${privNote}</div>`:''}<ul>${
       `<li class="head"><span>${tr('鳥種（依數量排序）')}</span><span class="num">${tr('數量')}</span><span class="ago">${tr('最近')}</span><span class="ok okh">${tr('審核')}</span><span></span></li>` +
-      items.map(o=>`<li><span class="nm">${o.subId?`<a href="https://ebird.org/checklist/${encodeURIComponent(o.subId)}" target="_blank" data-chk="${esc(o0.locId + '|' + o.key)}" title="${esc(o.sciName)}${o.reps>1?tr(' · {n} 筆回報', {n:o.reps}):''}">${esc(o.comName)}</a>`:`<b title="${esc(o.sciName)}">${esc(o.comName)}</b>`}${isNew(o)?`<span class="badge new">${tr('新種')}</span>`:kindBadge(o)}</span>
+      items.map(o=>`<li><span class="nm">${o.subId?`<a href="https://ebird.org/checklist/${encodeURIComponent(o.subId)}" target="_blank" data-chk="${esc(o0.locId + '|' + o.key)}" title="${esc(o.sciName)}${o.reps>1?tr(' · {n} 筆回報', {n:o.reps}):''}">${esc(o.comName)}</a>`:`<b title="${esc(o.sciName)}"${demo?' class="demo-nm" tabindex="0"':''}>${esc(o.comName)}</b>`}${isNew(o)?`<span class="badge new">${tr('新種')}</span>`:kindBadge(o)}</span>
         <span class="num${o.maxN?'':' none'}">${o.maxN?`×${o.maxN}`:'—'}</span>
         <span class="ago">${ago(o.days)}</span>
         <span class="ok">${o.obsValid?`<span class="badge">${tr('已審核')}</span>`:''}</span>
@@ -812,7 +839,8 @@ $('list').addEventListener('click', e => {
   const openIt = () => { if (!opened && mk) { opened = true; mk.openPopup(); } };
   map.once('moveend', openIt); setTimeout(openIt, 2500);      // 等地圖飛到定點才打開，小視窗才會自動挪到看得到的位置
   map.flyTo([g.near.lat, g.near.lng], 13, {duration:1.2});   // 限制飛行時間，免得還沒飛到就被打開的視窗打斷
-  showDetail(row, {code:g.spCode, sci:g.sci, reg:g.near.subnational1Code || g.near.countryCode});
+  showDetail(row, {code:g.spCode, sci:g.sci, reg:g.near.subnational1Code || g.near.countryCode})
+    .then(() => { if (row.querySelector('.detail')) row.scrollIntoView({behavior:'smooth', block:'nearest'}); });   // 照片載入後，把這一列捲到看得到的地方
 });
 
 // ===== ⑦ 生涯紀錄匯入 =====
@@ -913,7 +941,11 @@ const mailBody = () => {
     (region ? '\n' + tr('清單地區：{r}', {r:region.name}) : '');
 };
 const mailSubj = () => tr('[稀有鳥地圖] 意見回饋');
+$('moreBtn').onclick = e => { e.stopPropagation(); const o = $('more').classList.toggle('open'); $('moreBtn').setAttribute('aria-expanded', o); };
+document.addEventListener('click', e => { if (!e.target.closest('#more')) { $('more').classList.remove('open'); $('moreBtn').setAttribute('aria-expanded', false); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('more').classList.remove('open'); });
 $('contactBtn').onclick = () => {
+  $('more').classList.remove('open');
   $('copyMsg').textContent = '';
   // Gmail 網頁版的寫信畫面：電腦沒有設定郵件程式時也能用
   $('gmailBtn').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${MAIL}&su=${encodeURIComponent(mailSubj())}&body=${encodeURIComponent(mailBody())}`;
