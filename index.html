@@ -118,6 +118,7 @@ body.dragging{cursor:col-resize;user-select:none}
 @media(max-width:600px){.popup li{grid-template-columns:minmax(0,1fr) 36px 52px 40px}.popup .ok,.popup li.head .okh{display:none}}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);max-width:460px;width:calc(100% - 32px);padding:20px}
 dialog::backdrop{background:rgba(0,0,0,.4)}
+@media (max-width:760px){.pop-open .leaflet-control-zoom,.pop-open .leaflet-control-layers{opacity:0;pointer-events:none;transition:opacity .2s}}
 .chklist{display:grid;gap:6px;max-height:60vh;overflow:auto;outline:none}
 .chklist a.chk{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
 .chklist a.chk:hover{border-color:var(--accent)}
@@ -492,7 +493,9 @@ function fitPopup(pp){ const el = pp.getElement(); if (!el || !map.hasLayer(pp))
   else dy = r.top - m.top - pad;                       // 比地圖還高：至少讓標題露出來
   if (r.left < m.left + pad) dx = r.left - m.left - pad; else if (r.right > m.right - pad) dx = r.right - m.right + pad;
   if (dx || dy) map.panBy([dx, dy], {animate:true, duration:.25}); }
+map.on('popupclose', () => map.getContainer().classList.remove('pop-open'));
 map.on('popupopen', async e => {
+  map.getContainer().classList.add('pop-open');   // 手機上暫時藏起縮放和圖層按鈕，免得蓋住視窗標題
   setTimeout(() => fitPopup(e.popup), 350); setTimeout(() => fitPopup(e.popup), 1600);   // 第二次是等飛行動畫結束後再確認
   const sb = e.popup.getElement().querySelector('.share'); if (sb) sb.onclick = () => doShare(sb);
   e.popup.getElement().querySelectorAll('a[data-chk]').forEach(a => a.onclick = ev => { ev.preventDefault(); openChk(a.dataset.chk, a.textContent); });
