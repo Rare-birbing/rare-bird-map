@@ -493,7 +493,7 @@ function fitPopup(pp){ const el = pp.getElement(); if (!el || !map.hasLayer(pp))
   if (r.left < m.left + pad) dx = r.left - m.left - pad; else if (r.right > m.right - pad) dx = r.right - m.right + pad;
   if (dx || dy) map.panBy([dx, dy], {animate:true, duration:.25}); }
 map.on('popupopen', async e => {
-  setTimeout(() => fitPopup(e.popup), 350);
+  setTimeout(() => fitPopup(e.popup), 350); setTimeout(() => fitPopup(e.popup), 1600);   // 第二次是等飛行動畫結束後再確認
   const sb = e.popup.getElement().querySelector('.share'); if (sb) sb.onclick = () => doShare(sb);
   e.popup.getElement().querySelectorAll('a[data-chk]').forEach(a => a.onclick = ev => { ev.preventDefault(); openChk(a.dataset.chk, a.textContent); });
   e.popup.getElement().querySelectorAll('img[data-sci]').forEach(img => img.onclick = () => openThumb(img.dataset.sci, img.closest('li')?.querySelector('.nm a,.nm b')?.textContent || ''));
