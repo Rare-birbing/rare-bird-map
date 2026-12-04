@@ -213,7 +213,7 @@ dialog p{margin:0 0 12px}
 <dialog id="dlg">
  <p><b>eBird API 金鑰</b></p>
  <p data-en="Sign in at &lt;a href=&quot;https://ebird.org/api/keygen&quot; target=&quot;_blank&quot;&gt;ebird.org/api/keygen&lt;/a&gt; to get a free key and paste it below. It's saved only in this browser.">到 <a href="https://ebird.org/api/keygen" target="_blank">ebird.org/api/keygen</a> 登入後就能免費拿到一組金鑰，貼在下面。它只會存在你自己這台電腦的瀏覽器裡。</p>
- <p><input id="key" placeholder="貼上金鑰" style="width:100%"></p>
+ <p><input id="key" placeholder="貼上金鑰" style="width:100%"><small id="keyMsg" style="display:block;color:var(--accent);margin-top:6px"></small></p>
  <p><b>我的 eBird 紀錄（選填）</b></p>
  <p style="font-size:13px" data-en="Request your data at &lt;a href=&quot;https://ebird.org/downloadMyData&quot; target=&quot;_blank&quot;&gt;ebird.org/downloadMyData&lt;/a&gt;. eBird emails you a zip — unzip it and pick &lt;code&gt;MyEBirdData.csv&lt;/code&gt; here to mark lifers. You can also restore a &lt;code&gt;lifelist.txt&lt;/code&gt; backup.">到 <a href="https://ebird.org/downloadMyData" target="_blank">ebird.org/downloadMyData</a> 申請下載，eBird 會寄一個 zip 給你，解壓縮後把 <code>MyEBirdData.csv</code> 選進來，就能標出「新種」。也可以選之前備份的 <code>lifelist.txt</code> 還原。</p>
  <p><input type="file" id="lifeFile" accept=".csv,.txt" style="width:100%"> <small id="lifeMsg" style="color:var(--muted)"></small></p>
@@ -323,7 +323,7 @@ const EN = {
  '稀有鳥鳥況':'Rare bird report','已複製，貼到 LINE 就好 ✓':'Copied — paste it anywhere ✓','已複製 ✓':'Copied ✓',
  '地圖上選的點':'Point on map','今天':'today','昨天':'yesterday','{n} 天前':'{n} days ago',
  '雜交':'Hybrid','未定種':'Unidentified','新種':'Lifer','已審核':'Reviewed',
- '用{app}導航過去':'Get directions with {app}','改用{app}':'Use {app}',
+ '用{app}導航過去':'Get directions with {app}','改用 {app}':'Use {app}',
  '🏠 可能是私人地點（例如自家庭院），前往前請先確認是否開放':'🏠 May be a private location (e.g. a backyard) — check access before visiting',
  '座標 {a}, {b}':'Coordinates {a}, {b}','搜尋地點中…':'Searching…',
  '找不到這個地點。也可以在 Google 地圖對目的地按右鍵複製座標，貼進搜尋框。':'Place not found. Tip: right-click a spot in Google Maps to copy its coordinates, then paste them here.',
@@ -331,7 +331,7 @@ const EN = {
  '金鑰無效，請到「設定」重新貼上':'Invalid key — paste it again in Settings',
  'eBird 看不懂這次的查詢{why}。試著重新點一下地圖、或用搜尋換個位置。':"eBird couldn't read this query{why}. Try clicking the map again or searching for a place.",
  'eBird 暫時連不上（錯誤 {s}），稍後再試':'eBird is unavailable (error {s}). Please try again later.',
- '讀取中…':'Loading…','距離 {d} km · 點地名導航、點鳥名選 eBird 清單':'{d} km away · tap the place to navigate, a bird to pick an eBird checklist','{loc} · {n} 份清單有記錄':'{loc} · on {n} checklists','種':'spp.','左邊數字＝那份清單記錄了幾種鳥。點一下打開 eBird 清單。':'The number on the left is how many species that checklist has. Tap to open it on eBird.','讀取中…eBird 今天回應比較慢，再等一下':'Loading… eBird is slow right now, hang on','eBird 回應太慢（超過 60 秒），請稍後再試':'eBird took too long (over 60 s), please try again later','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
+ '讀取中…':'Loading…',' 等 {n} 處':' + {m} more','「我的鳥種清單」要用 eBird 金鑰才能下載，先在下面貼上金鑰。':'My checklist needs an eBird key to download the species list — paste one below first.','距離 {d} km · 點地名導航、點鳥名選 eBird 清單':'{d} km away · tap the place to navigate, a bird to pick an eBird checklist','{loc} · {n} 份清單有記錄':'{loc} · on {n} checklists','種':'spp.','左邊數字＝那份清單記錄了幾種鳥。點一下打開 eBird 清單。':'The number on the left is how many species that checklist has. Tap to open it on eBird.','讀取中…eBird 今天回應比較慢，再等一下':'Loading… eBird is slow right now, hang on','eBird 回應太慢（超過 60 秒），請稍後再試':'eBird took too long (over 60 s), please try again later','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
  '讀取失敗':'Loading failed','（可能是網路問題，或瀏覽器擋下了連線）':' (network problem, or the browser blocked the connection)',
  '距離 {d} km · 點地名導航、點鳥名看 eBird 清單':'{d} km away · tap the place for directions, a bird for its eBird checklist',
  '鳥種（依數量排序）':'Species (by count)','數量':'Count','審核':'Review',' · {n} 筆回報':' · {n} reports',
@@ -484,7 +484,16 @@ async function doShare(b){
     else { await navigator.clipboard.writeText(text); b.textContent = tr('已複製，貼到 LINE 就好 ✓'); }
   } catch { try { await navigator.clipboard.writeText(text); b.textContent = tr('已複製 ✓'); } catch {} }
 }
+// 視窗打開後確認整個視窗都在地圖裡（手機地圖很矮，Leaflet 有時挪不夠）
+function fitPopup(pp){ const el = pp.getElement(); if (!el || !map.hasLayer(pp)) return;
+  const m = map.getContainer().getBoundingClientRect(), r = el.getBoundingClientRect(), pad = 10;
+  let dx = 0, dy = 0;
+  if (r.height < m.height - 2*pad) { if (r.top < m.top + pad) dy = r.top - m.top - pad; else if (r.bottom > m.bottom - pad) dy = r.bottom - m.bottom + pad; }
+  else dy = r.top - m.top - pad;                       // 比地圖還高：至少讓標題露出來
+  if (r.left < m.left + pad) dx = r.left - m.left - pad; else if (r.right > m.right - pad) dx = r.right - m.right + pad;
+  if (dx || dy) map.panBy([dx, dy], {animate:true, duration:.25}); }
 map.on('popupopen', async e => {
+  setTimeout(() => fitPopup(e.popup), 350);
   const sb = e.popup.getElement().querySelector('.share'); if (sb) sb.onclick = () => doShare(sb);
   e.popup.getElement().querySelectorAll('a[data-chk]').forEach(a => a.onclick = ev => { ev.preventDefault(); openChk(a.dataset.chk, a.textContent); });
   e.popup.getElement().querySelectorAll('img[data-sci]').forEach(img => img.onclick = () => openThumb(img.dataset.sci, img.closest('li')?.querySelector('.nm a,.nm b')?.textContent || ''));
@@ -516,7 +525,7 @@ const NAV = {google:{name:tr('Google 地圖'), url:(a,b)=>`https://www.google.co
              apple:{name:tr('Apple 地圖'), url:(a,b)=>`https://maps.apple.com/?daddr=${a},${b}&dirflg=d`}};
 const navUrl = (a, b, app = navApp()) => NAV[app].url(a, b);
 const navLinks = (a, b, name) => { const app = navApp(), other = app === 'google' ? 'apple' : 'google';
-  return `<a class="loc" href="${navUrl(a,b)}" target="_blank" title="${tr('用{app}導航過去', {app:NAV[app].name})}">${esc(name)}</a><small class="alt"><a href="${navUrl(a,b,other)}" target="_blank">${tr('改用{app}', {app:NAV[other].name})}</a></small>`; };
+  return `<a class="loc" href="${navUrl(a,b)}" target="_blank" title="${tr('用{app}導航過去', {app:NAV[app].name})}">${esc(name)}</a><small class="alt"><a href="${navUrl(a,b,other)}" target="_blank">${tr('改用 {app}', {app:NAV[other].name})}</a></small>`; };
 const privNote = tr('🏠 可能是私人地點（例如自家庭院），前往前請先確認是否開放');
 const isNew = o => life.size > 0 && kind(o) === 'species' && !life.has(binom(o.sciName));
 
@@ -667,7 +676,7 @@ function render(rows){
     const nom = list.find(x => !/\(/.test(x.enName || x.comName)) || o;       // 用原種的名字當代表，不用「(Western)」這種亞種名
     const forms = [...new Set(list.map(x => x.comName))].filter(x => x !== nom.comName);
     return {code:k, spCode:nom.speciesCode, com:nom.comName, en:nom.enName, sci:nom.sciName, near:o, n:list.length, lifer:isNew(o), kb:kindBadge(o), forms,
-            fresh:Math.min(...list.map(x=>x.days)), confirmed:list.some(x=>x.obsValid), priv:o.locationPrivate};
+            fresh:Math.min(...list.map(x=>x.days)), nLoc:new Set(list.map(x=>x.locId)).size, confirmed:list.some(x=>x.obsValid), priv:o.locationPrivate};
   }).sort((a,b)=>a.near.km-b.near.km);
 
   // 依地點分組（地圖用）
@@ -709,10 +718,11 @@ function render(rows){
       <img class="thumb" alt="" data-sci="${esc(binom(g.sci))}" style="border-color:${color(g.fresh)}">
       <div><div class="name">${esc(g.com)}${g.lifer?`<span class="badge new">${tr('新種')}</span>`:g.kb}</div><div class="sci">${g.en&&g.en!==g.com?esc(g.en)+' · ':''}${esc(g.sci)}</div></div>
       <div class="dist">${g.near.km.toFixed(1)} km</div>
-      <div class="meta">${tr('{loc} · 最近一筆 {ago} · {n} 筆回報', {loc:esc(g.near.locName), ago:ago(g.fresh), n:g.n})}${g.confirmed?'':tr(' · 尚待審核')}${g.forms.length?tr(' · 含 {f}', {f:esc(g.forms.join(UI==='en'?', ':'、'))}):''}${g.priv?'<br>'+tr('🏠 可能是私人地點'):''}</div>
+      <div class="meta">${tr('{loc} · 最近一筆 {ago} · {n} 筆回報', {loc:esc(g.near.locName) + (g.nLoc > 1 ? tr(' 等 {n} 處', {n:g.nLoc, m:g.nLoc-1}) : ''), ago:ago(g.fresh), n:g.n})}${g.confirmed?'':tr(' · 尚待審核')}${g.forms.length?tr(' · 含 {f}', {f:esc(g.forms.join(UI==='en'?', ':'、'))}):''}${g.priv?'<br>'+tr('🏠 可能是私人地點'):''}</div>
     </div>`).join('') : `<div class="empty">${tr('這個範圍內目前沒有稀有鳥紀錄。試試把半徑或天數調大。')}</div>`;
   const byRegion = $('scope').value === 'region' && region && !demo;
   if (byRegion && layer.getLayers().length) map.fitBounds(L.featureGroup(layer.getLayers()).getBounds().pad(.2), {maxZoom:11});
+  else if (demo && noCenter && layer.getLayers().length) map.fitBounds(L.featureGroup(layer.getLayers()).getBounds().pad(.3), {maxZoom:11});   // 第一次來看示範資料：直接拉近到那些點
   status(`${demo?tr('【示範資料】'):tr('【eBird 即時資料】')}${byRegion ? tr('全{r}：', {r:region.name}) : ''}${tr('{g} 種稀有鳥，{n} 筆紀錄', {g:groups.length, n:rows.length})}${beforeAge<total?tr('（已濾掉 {n} 筆看過的）', {n:total-beforeAge}):''}${ageHidden ? tr('（圖例隱藏了 {n} 筆）', {n:ageHidden}) : ''}${hotHidden && hideHot.size ? tr('（熱度圖例隱藏了 {n} 個地點）', {n:hotHidden}) : ''}${tr(' · 點鳥種看雌雄照片')}`);
   if (scopeNote) { scopeNote = false; $('status').textContent = tr('已切回「以中心點畫圓」，顯示新位置附近的鳥。') + ' ' + $('status').textContent; }
   loadThumbs();
@@ -798,7 +808,7 @@ $('list').addEventListener('click', e => {
   const mk = markers[g.code]?.[0]; let opened = false;
   const openIt = () => { if (!opened && mk) { opened = true; mk.openPopup(); } };
   map.once('moveend', openIt); setTimeout(openIt, 2500);      // 等地圖飛到定點才打開，小視窗才會自動挪到看得到的位置
-  map.flyTo([g.near.lat, g.near.lng], 13);
+  map.flyTo([g.near.lat, g.near.lng], 13, {duration:1.2});   // 限制飛行時間，免得還沒飛到就被打開的視窗打斷
   showDetail(row, {code:g.spCode, sci:g.sci, reg:g.near.subnational1Code || g.near.countryCode});
 });
 
@@ -883,7 +893,7 @@ $('scope').onchange = () => {
 $('lang').onchange = () => { store.set('lang', $('lang').value); load(); if (regList) renderCheck(); };
 $('onlyNew').onchange = () => { store.set('onlyNew', $('onlyNew').checked?'1':'0');
   if ($('onlyNew').checked && !life.size) { $('dlg').showModal(); $('lifeMsg').textContent=tr('先匯入你的 eBird 紀錄，才知道哪些是新種'); } load(); };
-$('settings').onclick = () => { $('key').value = store.get('key') || ''; $('dlg').showModal(); };
+$('settings').onclick = () => { $('key').value = store.get('key') || ''; $('keyMsg').textContent = ''; $('dlg').showModal(); };
 $('navApp').value = navApp();
 $('navApp').onchange = () => { store.set('navApp', $('navApp').value); if (groups.length) load(); };
 $('uiLang').value = UI;
@@ -917,7 +927,7 @@ $('closeDlg').onclick = () => $('dlg').close();
 $('save').onclick = () => { const k=$('key').value.trim(); if(!k) return; store.set('key',k); demo=false; $('dlg').close();
   if (noCenter) { me.setStyle({opacity:0, fillOpacity:0}); applyScope(); map.setView(startView[0], startView[1]); } load(); };
 $('demo').onclick = () => { demo=true; $('dlg').close(); load(); };
-$('bannerBtn').onclick = () => { $('key').value = ''; $('dlg').showModal(); $('key').focus(); };
+$('bannerBtn').onclick = () => { $('key').value = ''; $('keyMsg').textContent = ''; $('dlg').showModal(); $('key').focus(); };
 $('locate').onclick = () => {
   if (!navigator.geolocation) return status(tr('這個瀏覽器不支援定位，請用搜尋或直接點地圖'), true);
   status(tr('定位中…'));
@@ -991,7 +1001,7 @@ $('rCountry').onchange = onCountry; $('rState').onchange = onState;
 $('pickRegion').onclick = openRegion;
 $('regCancel').onclick = () => $('regDlg').close();
 async function openRegion(code){
-  if (!store.get('key')) { $('dlg').showModal(); return; }
+  if (!store.get('key')) { $('keyMsg').textContent = tr('「我的鳥種清單」要用 eBird 金鑰才能下載，先在下面貼上金鑰。'); $('dlg').showModal(); return; }
   if (typeof code !== 'string') code = null;
   $('regMsg').textContent = ''; if (!$('regDlg').open) $('regDlg').showModal();
   try {
@@ -1138,7 +1148,7 @@ $('ckList').addEventListener('click', e => {
   L.marker([o.lat, o.lng]).addTo(tgtLayer).bindPopup(`<div class="popup">${navLinks(o.lat, o.lng, o.locName)}<br>
     <b>${esc(o.comName)}</b>${o.howMany ? ` ×${esc(o.howMany)}` : ''} · ${ago(daysAgo(o.obsDt))}${o.subId ? ` · <a href="https://ebird.org/checklist/${encodeURIComponent(o.subId)}" target="_blank">${tr('eBird 清單')}</a>` : ''}
     ${o.locationPrivate ? `<div class="priv">${privNote}</div>` : ''}</div>`).openPopup();
-  map.flyTo([o.lat, o.lng], 12);
+  map.flyTo([o.lat, o.lng], 12, {duration:1.2});
 });
 let ckT; $('ckq').oninput = () => { clearTimeout(ckT); ckT = setTimeout(renderCheck, 200); };
 $('ckf').onchange = renderCheck;

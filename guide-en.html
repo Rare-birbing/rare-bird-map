@@ -80,28 +80,37 @@ footer{margin-top:40px;padding:28px 0 40px;border-top:1px solid var(--line);font
  <h2>Get started (about 3 minutes)</h2>
  <ol class="steps">
   <li><b>Get an eBird API key</b><br>Go to <a href="https://ebird.org/api/keygen" target="_blank">ebird.org/api/keygen</a> and sign in with your eBird account (it's free to create one). The string of letters and numbers on the page is your key.</li>
-  <li><b>Open the map and paste the key</b><br>Open the <a href="./">map</a>, tap the yellow banner at the top (or Settings), paste the key and press "Save &amp; search". The key is stored only in your own browser.</li>
+  <li><b>Open the map and paste the key</b><br>Open the <a href="./">map</a>, tap the red button in the orange box at the top of the side panel (or Settings), paste the key and press "Save &amp; search". The key is stored only in your own browser.</li>
   <li><b>Pick a location</b><br>Tap "📍 My location", type a city or address into the search box, or simply click the map. Rare birds nearby will appear.</li>
  </ol>
- <p class="note">No key yet? You can still look around: the first time you open the map it shows made-up demo data, with a yellow banner where you can paste your key.</p>
+ <p class="note">No key yet? You can still look around: the first time you open the map it shows made-up demo data, with an orange box at the top of the side panel where you can paste your key.</p>
  <p class="note">The interface switches between English and Chinese with the "中文 / EN" button at the top, or in Settings → Language.</p>
 </section>
 
 <section id="map">
  <h2>Rare bird map</h2>
- <p>Each dot on the map is a place with rare bird reports. The color shows how recent they are:</p>
+ <p>Each dot on the map is a place with rare bird reports. There are two ways to color them — switch with "By age / By hotness" at the left of the legend. <b>By age</b> (default) shows how recent the reports are:</p>
  <table>
   <tr><th>Color</th><th>Meaning</th></tr>
   <tr><td><span style="color:#d2452b">●</span> Red</td><td>Today or yesterday</td></tr>
   <tr><td><span style="color:#e89a2c">●</span> Orange</td><td>2 to 4 days ago</td></tr>
   <tr><td><span style="color:#8a9a92">●</span> Gray</td><td>Older</td></tr>
  </table>
+ <p><b>By hotness</b> shows whether a spot is worth the trip: rare species at the same spot are added up, fresher reports count more (today/yesterday 1 point, 2–4 days 0.6, older 0.3).</p>
+ <table>
+  <tr><th>Color</th><th>Meaning</th></tr>
+  <tr><td><span style="color:#ffb000">●</span> Gold</td><td>On fire (4+ points)</td></tr>
+  <tr><td><span style="color:#e0218a">●</span> Pink</td><td>Hot (2.5+)</td></tr>
+  <tr><td><span style="color:#9c6ade">●</span> Purple</td><td>Warm (1.2+)</td></tr>
+  <tr><td><span style="color:#6f8597">●</span> Slate</td><td>Few</td></tr>
+ </table>
+ <p>Every color in the legend is clickable: tap once to hide that group, again to show it. With "Lifers only" ticked, hotness only counts birds you haven't seen.</p>
  <h3>The list on the left</h3>
  <p>Sorted from nearest to farthest. Click a species and the map flies there, with <b>male / female</b> comparison photos from iNaturalist. Click any photo to see it full size.</p>
  <h3>Clicking a dot on the map</h3>
  <ul>
   <li><b>Click the place name</b> for directions. iPhones and iPads open Apple Maps by default, other devices Google Maps; change it in Settings → Directions with, or use the small "Use …" link next to the name.</li>
-  <li><b>Click a bird name</b> to open that eBird checklist. Species are sorted by count, highest first.</li>
+  <li><b>Click a bird name</b> to list every eBird checklist at this spot that reported it, newest first. The big number on the left is how many species that checklist has; tap a row to open it. Species are sorted by count, highest first.</li>
   <li><b>Share this spot</b>: on a phone this opens the share sheet (Messages, LINE, WhatsApp…); on a computer it copies the text.</li>
   <li><b>🏠 May be private</b>: the observer marked the location as private, often a backyard. The data is public, but please check access before visiting and respect the residents.</li>
  </ul>
