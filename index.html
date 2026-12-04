@@ -192,7 +192,7 @@ dialog p{margin:0 0 12px}
   <div id="rareView">
   <div class="banner" id="banner" hidden data-en="You're looking at &lt;b&gt;demo data&lt;/b&gt; (made-up sightings). &lt;button id=&quot;bannerBtn&quot;&gt;Paste a free eBird key to see real sightings&lt;/button&gt;&lt;a href=&quot;guide-en.html#start&quot;&gt;How do I get one?&lt;/a&gt;">目前顯示的是<b>示範資料</b>（虛構紀錄）。<button id="bannerBtn">貼上免費 eBird 金鑰，看真實鳥況</button><a href="guide.html#start">怎麼申請？</a></div>
   <div class="status" id="status">提示：搜尋地點、選常用地點，或直接點地圖，都能換搜尋中心。</div>
-  <div class="legend" id="legend"><span class="mode" title="地圖圓點的顏色依據"><button data-mode="age">依天數</button><button data-mode="hot">依熱度</button></span><span id="lgAge" style="display:contents" title="點一下隱藏／顯示"><button data-age="fresh"><i style="background:#d2452b"></i>今天/昨天</button><button data-age="mid"><i style="background:#e89a2c"></i>2–4 天</button><button data-age="old"><i style="background:#8a9a92"></i>更早</button></span><span id="lgHot" style="display:none" title="熱度 = 這個地點的稀有鳥種數，越新鮮的紀錄分數越高。點一下隱藏／顯示"><button data-hot="hot"><i style="background:#e0218a"></i>熱門</button><button data-hot="warm"><i style="background:#9c6ade"></i>普通</button><button data-hot="low"><i style="background:#6f8597"></i>零星</button></span></div>
+  <div class="legend" id="legend"><span class="mode" title="地圖圓點的顏色依據"><button data-mode="age">依天數</button><button data-mode="hot">依熱度</button></span><span id="lgAge" style="display:contents" title="點一下隱藏／顯示"><button data-age="fresh"><i style="background:#d2452b"></i>今天/昨天</button><button data-age="mid"><i style="background:#e89a2c"></i>2–4 天</button><button data-age="old"><i style="background:#8a9a92"></i>更早</button></span><span id="lgHot" style="display:none" title="熱度 = 這個地點的稀有鳥種數，越新鮮的紀錄分數越高。點一下隱藏／顯示"><button data-hot="super"><i style="background:#ffb000"></i>超熱門</button><button data-hot="hot"><i style="background:#e0218a"></i>熱門</button><button data-hot="warm"><i style="background:#9c6ade"></i>普通</button><button data-hot="low"><i style="background:#6f8597"></i>零星</button></span></div>
   <div id="list"></div>
   </div>
   <div id="checkView" hidden>
@@ -303,7 +303,7 @@ const EN = {
  '鳥名':'Bird names','中文優先':'Chinese first','只看新種':'Lifers only','設定':'Settings','說明':'Help',
  '稀有鳥':'Rare birds','我的鳥種清單':'My checklist',
  '提示：搜尋地點、選常用地點，或直接點地圖，都能換搜尋中心。':'Tip: search a place, pick a saved place, or click the map to move the search center.',
- '今天/昨天':'Today/yesterday','依天數':'By age','依熱度':'By hotness','熱門':'Hot','普通':'Warm','零星':'Few','地圖圓點的顏色依據':'What the dot colours mean','熱度 = 這個地點的稀有鳥種數，越新鮮的紀錄分數越高。點一下隱藏／顯示':'Hotness = number of rare species at the spot, fresher reports count more. Click to hide / show','（熱度圖例隱藏了 {n} 個地點）':' ({n} spots hidden by legend)','熱度 {s} · {n} 種稀有鳥':'Hotness {s} · {n} rare species','2–4 天':'2–4 days','更早':'Older',
+ '今天/昨天':'Today/yesterday','依天數':'By age','依熱度':'By hotness','熱門':'Hot','超熱門':'On fire','普通':'Warm','零星':'Few','地圖圓點的顏色依據':'What the dot colours mean','熱度 = 這個地點的稀有鳥種數，越新鮮的紀錄分數越高。點一下隱藏／顯示':'Hotness = number of rare species at the spot, fresher reports count more. Click to hide / show','（熱度圖例隱藏了 {n} 個地點）':' ({n} spots hidden by legend)','熱度 {s} · {n} 種稀有鳥':'Hotness {s} · {n} rare species','2–4 天':'2–4 days','更早':'Older',
  '尚未選擇地區':'No region selected','選擇地區':'Choose region','搜尋中文、英文或學名':'Search by name or scientific name',
  '篩選':'Filter','全部':'All','還沒看過':'Not seen yet','已看過':'Seen',
  '🎯 目標鳥（近 30 天有人看到、我還沒看過）':'🎯 Targets (reported in the last 30 days, not yet seen by me)',
@@ -642,10 +642,10 @@ let lastRaw = [], hideAge = new Set(JSON.parse(store.get('hideAge') || '[]'));
 const ageOf = d => d <= 1 ? 'fresh' : d <= 4 ? 'mid' : 'old';
 // 熱度：每個地點把稀有鳥種加總，越新鮮權重越高（今天/昨天 1、2–4 天 0.6、更早 0.3）
 let colorMode = store.get('colorMode') || 'age', hideHot = new Set(JSON.parse(store.get('hideHot') || '[]'));
-const HOTC = {hot:'#e0218a', warm:'#9c6ade', low:'#6f8597'};
+const HOTC = {super:'#ffb000', hot:'#e0218a', warm:'#9c6ade', low:'#6f8597'};
 const hotScore = list => { const best = {}; list.forEach(o => { const k = gkey(o); best[k] = Math.min(best[k] ?? 99, o.days); });
   const ks = Object.keys(best); return {n:ks.length, s:ks.reduce((t,k) => t + (best[k] <= 1 ? 1 : best[k] <= 4 ? .6 : .3), 0)}; };
-const hotTier = s => s >= 2.2 ? 'hot' : s >= 1.2 ? 'warm' : 'low';
+const hotTier = s => s >= 4 ? 'super' : s >= 2.5 ? 'hot' : s >= 1.2 ? 'warm' : 'low';
 function render(rows){
   lastRaw = rows;
   rows.forEach(o => { o.km = km(center.lat, center.lng, o.lat, o.lng); o.days = daysAgo(o.obsDt); });
@@ -700,7 +700,7 @@ function render(rows){
     const h = locHot[o0.locId];
     const m = L.circleMarker([o0.lat,o0.lng], {radius:7+Math.min(items.length,5)*1.5, color:'#fff', weight:2, fillColor:hot ? HOTC[h.t] : color(f), fillOpacity:.9})
       .bindPopup(hot ? html.replace('<ul>', `<div class="hotline">${tr('熱度 {s} · {n} 種稀有鳥', {s:h.s.toFixed(1), n:h.n})}</div><ul>`) : html, popOpts()).addTo(layer);
-    if (hot && h.t === 'hot') m.bringToFront();
+    if (hot && (h.t === 'hot' || h.t === 'super')) m.bringToFront();
     items.forEach(o => (markers[o.key] ||= []).push(m));
   });
 
@@ -861,7 +861,7 @@ applyMode();
 document.querySelectorAll('#legend [data-hot]').forEach(b => {
   b.classList.toggle('off', hideHot.has(b.dataset.hot));
   b.onclick = () => { const a = b.dataset.hot; hideHot.has(a) ? hideHot.delete(a) : hideHot.add(a);
-    if (hideHot.size === 3) hideHot.delete(a);
+    if (hideHot.size === 4) hideHot.delete(a);      // 至少留一級顯示
     store.set('hideHot', JSON.stringify([...hideHot]));
     document.querySelectorAll('#legend [data-hot]').forEach(x => x.classList.toggle('off', hideHot.has(x.dataset.hot)));
     if (lastRaw.length) render(lastRaw); };
