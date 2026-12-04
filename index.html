@@ -40,6 +40,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .search{position:relative;display:flex;gap:6px}
 .search input{width:240px}
 .tools{display:contents}
+@media(min-width:761px){.tools .row{display:contents}}   /* 桌面：每個控制項各自換行，不要整排一起掉到下一行 */
 #toolsBtn{display:none}
 .more{position:relative}.moreMenu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:1200;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:130px;box-shadow:0 8px 24px rgba(0,0,0,.18);flex-direction:column;gap:4px}
 .more.open .moreMenu{display:flex}.moreMenu a,.moreMenu button{display:block;text-align:left;width:100%;font-size:15px;color:var(--ink);text-decoration:none;border:0;border-radius:8px;padding:8px 12px;background:transparent}.moreMenu a:hover,.moreMenu button:hover{background:var(--line)}
@@ -337,7 +338,7 @@ const EN = {
  '金鑰無效，請到「設定」重新貼上':'Invalid key — paste it again in Settings',
  'eBird 看不懂這次的查詢{why}。試著重新點一下地圖、或用搜尋換個位置。':"eBird couldn't read this query{why}. Try clicking the map again or searching for a place.",
  'eBird 暫時連不上（錯誤 {s}），稍後再試':'eBird is unavailable (error {s}). Please try again later.',
- '讀取中…':'Loading…','{n} 分鐘前':'{n} min ago','{n} 小時前':'{n} h ago','先顯示 {t} 的資料，正在向 eBird 更新…':'Showing data from {t} while updating from eBird…','eBird 暫時連不上，目前顯示的是 {t} 的資料。':"Can't reach eBird right now — showing data from {t}.",'說明、聯絡我':'Help, contact','這是示範資料，沒有真的 eBird 清單。貼上免費金鑰後，點鳥名就能看每一份紀錄。':'This is demo data, so there are no real eBird checklists. Paste a free key and tapping a bird shows every report.','貼上金鑰':'Paste key',' 等 {n} 處':' + {m} more','「我的鳥種清單」要用 eBird 金鑰才能下載，先在下面貼上金鑰。':'My checklist needs an eBird key to download the species list — paste one below first.','距離 {d} km · 點地名導航、點鳥名選 eBird 清單':'{d} km away · tap the place to navigate, a bird to pick an eBird checklist','{loc} · {n} 份清單有記錄':'{loc} · on {n} checklists','種':'spp.','左邊數字＝那份清單記錄了幾種鳥。點一下打開 eBird 清單。':'The number on the left is how many species that checklist has. Tap to open it on eBird.','讀取中…eBird 今天回應比較慢，再等一下':'Loading… eBird is slow right now, hang on','eBird 回應太慢（超過 60 秒），請稍後再試':'eBird took too long (over 60 s), please try again later','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
+ '讀取中…':'Loading…','{n} 分鐘前':'{n} min ago','{n} 小時前':'{n} h ago','先顯示 {t}的資料，正在向 eBird 更新…':'Showing data from {t} while updating from eBird…','eBird 暫時連不上，目前顯示的是 {t}的資料。':"Can't reach eBird right now — showing data from {t}.",'說明、聯絡我':'Help, contact','這是示範資料，沒有真的 eBird 清單。貼上免費金鑰後，點鳥名就能看每一份紀錄。':'This is demo data, so there are no real eBird checklists. Paste a free key and tapping a bird shows every report.','貼上金鑰':'Paste key',' 等 {n} 處':' + {m} more','「我的鳥種清單」要用 eBird 金鑰才能下載，先在下面貼上金鑰。':'My checklist needs an eBird key to download the species list — paste one below first.','距離 {d} km · 點地名導航、點鳥名選 eBird 清單':'{d} km away · tap the place to navigate, a bird to pick an eBird checklist','{loc} · {n} 份清單有記錄':'{loc} · on {n} checklists','種':'spp.','左邊數字＝那份清單記錄了幾種鳥。點一下打開 eBird 清單。':'The number on the left is how many species that checklist has. Tap to open it on eBird.','讀取中…eBird 今天回應比較慢，再等一下':'Loading… eBird is slow right now, hang on','eBird 回應太慢（超過 60 秒），請稍後再試':'eBird took too long (over 60 s), please try again later','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
  '讀取失敗':'Loading failed','（可能是網路問題，或瀏覽器擋下了連線）':' (network problem, or the browser blocked the connection)',
  '距離 {d} km · 點地名導航、點鳥名看 eBird 清單':'{d} km away · tap the place for directions, a bird for its eBird checklist',
  '鳥種（依數量排序）':'Species (by count)','數量':'Count','審核':'Review',' · {n} 筆回報':' · {n} reports',
@@ -655,7 +656,7 @@ async function load(){
   if (!demo) { try { const c = JSON.parse(store.get('lastObs') || 'null'); if (c && c.k === qkey && Date.now() - c.t < 12*36e5) cached = c; } catch {} }
   const mins = () => Math.max(1, Math.round((Date.now() - cached.t) / 6e4));
   const oldNote = () => mins() < 60 ? tr('{n} 分鐘前', {n:mins()}) : tr('{n} 小時前', {n:Math.round(mins()/60)});
-  if (cached) { render(JSON.parse(cached.rows)); status(tr('先顯示 {t} 的資料，正在向 eBird 更新…', {t:oldNote()})); }
+  if (cached) { render(JSON.parse(cached.rows)); status(tr('先顯示 {t}的資料，正在向 eBird 更新…', {t:oldNote()})); }
   else status(tr('讀取中…'));
   const slow = setTimeout(() => { if (!cached && $('status').textContent === tr('讀取中…')) status(tr('讀取中…eBird 今天回應比較慢，再等一下')); }, 8000);
   try {
@@ -666,7 +667,7 @@ async function load(){
   }
   catch(e) {
     if (seq !== loadSeq) return;
-    if (cached) { status(tr('eBird 暫時連不上，目前顯示的是 {t} 的資料。', {t:oldNote()}), true); clearTimeout(slow); return; }
+    if (cached) { status(tr('eBird 暫時連不上，目前顯示的是 {t}的資料。', {t:oldNote()}), true); clearTimeout(slow); return; }
     layer.clearLayers(); groups = []; markers = {};
     $('list').innerHTML = `<div class="empty">${tr('{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。', {label:esc(labelOf(center.label))})}</div>`;
     status((e.message||tr('讀取失敗')) + (e instanceof TypeError ? tr('（可能是網路問題，或瀏覽器擋下了連線）') : ''), true);
