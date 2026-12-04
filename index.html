@@ -118,6 +118,12 @@ body.dragging{cursor:col-resize;user-select:none}
 @media(max-width:600px){.popup li{grid-template-columns:minmax(0,1fr) 36px 52px 40px}.popup .ok,.popup li.head .okh{display:none}}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);max-width:460px;width:calc(100% - 32px);padding:20px}
 dialog::backdrop{background:rgba(0,0,0,.4)}
+.chklist{display:grid;gap:6px;max-height:60vh;overflow:auto}
+.chklist a.chk{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink)}
+.chklist a.chk:hover{border-color:var(--accent)}
+.chklist .cnt{font-size:22px;font-weight:700;text-align:center;color:var(--accent);line-height:1}.chklist .cnt small{display:block;font-size:10px;font-weight:400;color:var(--muted);margin-top:3px}
+.chklist .info{min-width:0}.chklist .info small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chklist .go{color:var(--muted);font-size:13px}
 dialog p{margin:0 0 12px}
 .plist div{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .plist button{min-height:32px;padding:4px 10px}
@@ -257,6 +263,13 @@ dialog p{margin:0 0 12px}
  <p id="lbCap"></p>
 </dialog>
 
+<dialog id="chkDlg" aria-labelledby="chkTitle">
+ <p><b id="chkTitle" style="font-size:17px"></b><br><small id="chkSub" style="color:var(--muted)"></small></p>
+ <div class="chklist" id="chkList"></div>
+ <p style="font-size:12px;color:var(--muted);margin-top:10px">左邊數字＝那份清單記錄了幾種鳥。點一下打開 eBird 清單。</p>
+ <div class="row" style="justify-content:flex-end"><button class="ghost" id="chkClose">關閉</button></div>
+</dialog>
+
 <dialog id="regDlg">
  <p><b>選擇鳥種清單的地區</b></p>
  <p style="font-size:13px;color:var(--muted)">清單是 eBird 在這個地區歷年所有紀錄過的鳥種，包含過境鳥和迷鳥。地區越小，清單越短。</p>
@@ -318,7 +331,7 @@ const EN = {
  '金鑰無效，請到「設定」重新貼上':'Invalid key — paste it again in Settings',
  'eBird 看不懂這次的查詢{why}。試著重新點一下地圖、或用搜尋換個位置。':"eBird couldn't read this query{why}. Try clicking the map again or searching for a place.",
  'eBird 暫時連不上（錯誤 {s}），稍後再試':'eBird is unavailable (error {s}). Please try again later.',
- '讀取中…':'Loading…','讀取中…eBird 今天回應比較慢，再等一下':'Loading… eBird is slow right now, hang on','eBird 回應太慢（超過 60 秒），請稍後再試':'eBird took too long (over 60 s), please try again later','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
+ '讀取中…':'Loading…','距離 {d} km · 點地名導航、點鳥名選 eBird 清單':'{d} km away · tap the place to navigate, a bird to pick an eBird checklist','{loc} · {n} 份清單有記錄':'{loc} · on {n} checklists','種':'spp.','左邊數字＝那份清單記錄了幾種鳥。點一下打開 eBird 清單。':'The number on the left is how many species that checklist has. Tap to open it on eBird.','讀取中…eBird 今天回應比較慢，再等一下':'Loading… eBird is slow right now, hang on','eBird 回應太慢（超過 60 秒），請稍後再試':'eBird took too long (over 60 s), please try again later','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
  '讀取失敗':'Loading failed','（可能是網路問題，或瀏覽器擋下了連線）':' (network problem, or the browser blocked the connection)',
  '距離 {d} km · 點地名導航、點鳥名看 eBird 清單':'{d} km away · tap the place for directions, a bird for its eBird checklist',
  '鳥種（依數量排序）':'Species (by count)','數量':'Count','審核':'Review',' · {n} 筆回報':' · {n} reports',
@@ -433,6 +446,37 @@ order.forEach(l => { l.on('tileload', () => good++);
 map.on('baselayerchange', e => { cur = e.layer; bad = good = 0; });
 const layer = L.layerGroup().addTo(map);
 let shareTxt = {};
+// ===== 某個地點、某個鳥種的所有 eBird 清單 =====
+let chkRows = {};
+const chkCount = {}, taxCat = {};          // 清單種數、鳥種分類（species / spuh / hybrid…）快取
+async function speciesCount(subId){
+  if (chkCount[subId] != null) return chkCount[subId];
+  const c = await api('product/checklist/view/' + encodeURIComponent(subId));
+  const codes = [...new Set((c.obs || []).map(o => o.speciesCode))];
+  const need = codes.filter(k => !(k in taxCat));
+  for (let i = 0; i < need.length; i += 150) {
+    (await api('ref/taxonomy/ebird?fmt=json&species=' + need.slice(i, i+150).join(','))).forEach(t => taxCat[t.speciesCode] = t);
+  }
+  // 跟 eBird 一樣算法：只算到「種」，亞種/型併回原種，sp. 和雜交不算
+  const sp = new Set(codes.map(k => { const t = taxCat[k]; if (!t) return null;
+    return t.category === 'species' ? k : ['issf','form','intergrade'].includes(t.category) && t.reportAs ? t.reportAs : null; }).filter(Boolean));
+  return chkCount[subId] = sp.size;
+}
+const fmtDt = dt => { const d = new Date(dt.replace(' ', 'T')), hm = dt.length > 10 ? ' ' + dt.slice(11, 16) : '';
+  return (UI === 'en' ? d.toLocaleDateString('en-US', {month:'short', day:'numeric'}) : `${d.getMonth()+1}月${d.getDate()}日`) + hm; };
+function openChk(id, name){
+  const rows = chkRows[id] || []; if (!rows.length) return;
+  $('chkTitle').textContent = name;
+  $('chkSub').textContent = tr('{loc} · {n} 份清單有記錄', {loc:rows[0].locName, n:rows.length});
+  $('chkList').innerHTML = rows.map(o => `<a class="chk" href="https://ebird.org/checklist/${encodeURIComponent(o.subId)}" target="_blank" rel="noopener">
+    <span class="cnt" data-sub="${esc(o.subId)}">${chkCount[o.subId] ?? '…'}<small>${tr('種')}</small></span>
+    <span class="info"><b>${fmtDt(o.obsDt)}</b> <small style="display:inline">${ago(o.days)}</small><small>${esc(o.userDisplayName || '')}${o.howMany ? ` · ×${o.howMany}` : ''}${o.obsValid ? ' · ' + tr('已審核') : ''}</small></span>
+    <span class="go">eBird ↗</span></a>`).join('');
+  $('chkDlg').showModal();
+  if (demo) { $('chkList').querySelectorAll('.cnt').forEach(c => c.firstChild.textContent = '—'); return; }
+  rows.forEach(async o => { const el = $('chkList').querySelector(`.cnt[data-sub="${CSS.escape(o.subId)}"]`);
+    try { const n = await speciesCount(o.subId); if (el) el.firstChild.textContent = n; } catch { if (el) el.firstChild.textContent = '—'; } });
+}
 async function doShare(b){
   const text = shareTxt[b.dataset.loc]; if (!text) return;
   try {
@@ -442,6 +486,7 @@ async function doShare(b){
 }
 map.on('popupopen', async e => {
   const sb = e.popup.getElement().querySelector('.share'); if (sb) sb.onclick = () => doShare(sb);
+  e.popup.getElement().querySelectorAll('a[data-chk]').forEach(a => a.onclick = ev => { ev.preventDefault(); openChk(a.dataset.chk, a.textContent); });
   e.popup.getElement().querySelectorAll('img[data-sci]').forEach(img => img.onclick = () => openThumb(img.dataset.sci, img.closest('li')?.querySelector('.nm a,.nm b')?.textContent || ''));
   for (const img of e.popup.getElement().querySelectorAll('img[data-sci]')) {
     try { const t = await taxon(img.dataset.sci); if (t.sq) img.src = t.sq; } catch {}
@@ -626,7 +671,7 @@ function render(rows){
   }).sort((a,b)=>a.near.km-b.near.km);
 
   // 依地點分組（地圖用）
-  layer.clearLayers(); markers = {}; shareTxt = {};
+  layer.clearLayers(); markers = {}; shareTxt = {}; chkRows = {};
   const byLoc = {}; rows.forEach(o => (byLoc[o.locId] ||= []).push(o));
   Object.values(byLoc).forEach(list => {
     const f = Math.min(...list.map(o=>o.days)), o0 = list[0], seen = {};
@@ -637,10 +682,13 @@ function render(rows){
       const g = sp[k]; g.reps++; if (n > g.maxN) g.maxN = n;
       if (o.days < g.best.days) g.best = o; g.days = g.best.days; g.subId = g.best.subId; g.obsValid = g.obsValid || o.obsValid; });
     const items = Object.values(sp).sort((a, b) => b.maxN - a.maxN || b.reps - a.reps || a.days - b.days);
+    items.forEach(g => { const seenSub = new Set();      // 這個地點、這個鳥種的每一份清單（同一份只留一次），新的在前
+      chkRows[o0.locId + '|' + g.key] = list.filter(o => gkey(o) === g.key && o.subId && !seenSub.has(o.subId) && seenSub.add(o.subId))
+        .sort((a, b) => b.obsDt.localeCompare(a.obsDt)); });
     // 地點名稱 → 導航；鳥名 → 那張 eBird 清單；右邊放小圖
-    const html = `<div class="popup">${navLinks(o0.lat, o0.lng, o0.locName)}<br><small>${tr('距離 {d} km · 點地名導航、點鳥名看 eBird 清單', {d:o0.km.toFixed(1)})}</small>${o0.locationPrivate?`<div class="priv">${privNote}</div>`:''}<ul>${
+    const html = `<div class="popup">${navLinks(o0.lat, o0.lng, o0.locName)}<br><small>${tr('距離 {d} km · 點地名導航、點鳥名選 eBird 清單', {d:o0.km.toFixed(1)})}</small>${o0.locationPrivate?`<div class="priv">${privNote}</div>`:''}<ul>${
       `<li class="head"><span>${tr('鳥種（依數量排序）')}</span><span class="num">${tr('數量')}</span><span class="ago">${tr('最近')}</span><span class="ok okh">${tr('審核')}</span><span></span></li>` +
-      items.map(o=>`<li><span class="nm">${o.subId?`<a href="https://ebird.org/checklist/${encodeURIComponent(o.subId)}" target="_blank" title="${esc(o.sciName)}${o.reps>1?tr(' · {n} 筆回報', {n:o.reps}):''}">${esc(o.comName)}</a>`:`<b title="${esc(o.sciName)}">${esc(o.comName)}</b>`}${isNew(o)?`<span class="badge new">${tr('新種')}</span>`:kindBadge(o)}</span>
+      items.map(o=>`<li><span class="nm">${o.subId?`<a href="https://ebird.org/checklist/${encodeURIComponent(o.subId)}" target="_blank" data-chk="${esc(o0.locId + '|' + o.key)}" title="${esc(o.sciName)}${o.reps>1?tr(' · {n} 筆回報', {n:o.reps}):''}">${esc(o.comName)}</a>`:`<b title="${esc(o.sciName)}">${esc(o.comName)}</b>`}${isNew(o)?`<span class="badge new">${tr('新種')}</span>`:kindBadge(o)}</span>
         <span class="num${o.maxN?'':' none'}">${o.maxN?`×${o.maxN}`:'—'}</span>
         <span class="ago">${ago(o.days)}</span>
         <span class="ok">${o.obsValid?`<span class="badge">${tr('已審核')}</span>`:''}</span>
@@ -818,6 +866,8 @@ document.querySelectorAll('#legend [data-hot]').forEach(b => {
     document.querySelectorAll('#legend [data-hot]').forEach(x => x.classList.toggle('off', hideHot.has(x.dataset.hot)));
     if (lastRaw.length) render(lastRaw); };
 });
+$('chkClose').onclick = () => $('chkDlg').close();
+$('chkDlg').onclick = e => { if (e.target === $('chkDlg')) $('chkDlg').close(); };
 $('back').onchange = () => { store.set('back', $('back').value); load(); };
 const applyScope = () => { const r = $('scope').value === 'region';
   $('distWrap').style.display = r ? 'none' : ''; ring.setStyle({opacity: r || (noCenter && !demo) ? 0 : 1}); };
