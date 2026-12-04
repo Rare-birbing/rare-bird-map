@@ -805,7 +805,7 @@ $('list').addEventListener('click', e => {
   const row = e.target.closest('.sp'); if (!row) return;
   document.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on')); row.classList.add('on');
   const g = groups.find(x=>x.code===row.dataset.code);
-  const mk = markers[g.code]?.[0]; let opened = false;
+  const ms = markers[g.code] || [], mk = ms.find(m => { const ll = m.getLatLng(); return ll.lat === g.near.lat && ll.lng === g.near.lng; }) || ms[0]; let opened = false;   // 打開「飛過去的那個點」的視窗
   const openIt = () => { if (!opened && mk) { opened = true; mk.openPopup(); } };
   map.once('moveend', openIt); setTimeout(openIt, 2500);      // 等地圖飛到定點才打開，小視窗才會自動挪到看得到的位置
   map.flyTo([g.near.lat, g.near.lng], 13, {duration:1.2});   // 限制飛行時間，免得還沒飛到就被打開的視窗打斷
