@@ -145,6 +145,7 @@ egretta thula
 elanus caeruleus
 emberizidae sp.
 empidonax difficilis
+empidonax hammondii
 enicurus scouleri
 eophona migratoria
 erpornis zantholeuca
@@ -328,6 +329,7 @@ schoeniparus brunneus
 setophaga aestiva
 setophaga coronata
 setophaga nigrescens
+setophaga townsendi
 sialia mexicana
 spatula clypeata
 spatula discors
@@ -390,6 +392,7 @@ upupa epops
 urocissa caerulea
 vanellus cinereus
 vanellus vanellus
+vireo huttoni
 vireo swainsoni
 xenus cinereus
 yuhina brunneiceps
