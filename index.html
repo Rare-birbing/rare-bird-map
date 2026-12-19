@@ -62,6 +62,8 @@ body.dragging{cursor:col-resize;user-select:none}
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;padding:8px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
 .legend button{display:flex;align-items:center;gap:5px;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:999px;padding:2px 6px;min-height:28px;font-size:12px;font-weight:400}
 .legend button:hover{border-color:var(--line)}.legend button.off{opacity:.45;text-decoration:line-through}.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.focus-chip{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:700;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:calc(100% - 120px);overflow:hidden}
+.focus-chip[hidden]{display:none}.focus-chip b{overflow:hidden;text-overflow:ellipsis}.focus-chip button{min-height:28px;padding:2px 10px;font-size:12px;border-radius:999px}
 .popup .demo-nm{cursor:pointer;text-decoration:underline dotted}.popup .demo-hint{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fdf0dc;color:#5a4320;font-size:12px;white-space:normal}.popup .demo-hint button{margin-left:6px;min-height:28px;padding:2px 10px;font-size:12px}
 .popup .hotline{font-size:12px;color:#e0218a;font-weight:600;margin-top:4px}
 .legend .mode{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-right:4px}
@@ -338,7 +340,7 @@ const EN = {
  '金鑰無效，請到「設定」重新貼上':'Invalid key — paste it again in Settings',
  'eBird 看不懂這次的查詢{why}。試著重新點一下地圖、或用搜尋換個位置。':"eBird couldn't read this query{why}. Try clicking the map again or searching for a place.",
  'eBird 暫時連不上（錯誤 {s}），稍後再試':'eBird is unavailable (error {s}). Please try again later.',
- '讀取中…':'Loading…','{n} 分鐘前':'{n} min ago','{n} 小時前':'{n} h ago','先顯示 {t}的資料，正在向 eBird 更新…':'Showing data from {t} while updating from eBird…','eBird 暫時連不上，目前顯示的是 {t}的資料。':"Can't reach eBird right now — showing data from {t}.",'說明、聯絡我':'Help, contact','這是示範資料，沒有真的 eBird 清單。貼上免費金鑰後，點鳥名就能看每一份紀錄。':'This is demo data, so there are no real eBird checklists. Paste a free key and tapping a bird shows every report.','貼上金鑰':'Paste key',' 等 {n} 處':' + {m} more','「我的鳥種清單」要用 eBird 金鑰才能下載，先在下面貼上金鑰。':'My checklist needs an eBird key to download the species list — paste one below first.','距離 {d} km · 點地名導航、點鳥名選 eBird 清單':'{d} km away · tap the place to navigate, a bird to pick an eBird checklist','{loc} · {n} 份清單有記錄':'{loc} · on {n} checklists','種':'spp.','左邊數字＝那份清單記錄了幾種鳥。點一下打開 eBird 清單。':'The number on the left is how many species that checklist has. Tap to open it on eBird.','讀取中…eBird 今天回應比較慢，再等一下':'Loading… eBird is slow right now, hang on','eBird 回應太慢（超過 60 秒），請稍後再試':'eBird took too long (over 60 s), please try again later','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
+ '讀取中…':'Loading…','只顯示':'Showing only','{n} 個地點':'{n} spots','✕ 顯示全部':'✕ Show all','{n} 分鐘前':'{n} min ago','{n} 小時前':'{n} h ago','先顯示 {t}的資料，正在向 eBird 更新…':'Showing data from {t} while updating from eBird…','eBird 暫時連不上，目前顯示的是 {t}的資料。':"Can't reach eBird right now — showing data from {t}.",'說明、聯絡我':'Help, contact','這是示範資料，沒有真的 eBird 清單。貼上免費金鑰後，點鳥名就能看每一份紀錄。':'This is demo data, so there are no real eBird checklists. Paste a free key and tapping a bird shows every report.','貼上金鑰':'Paste key',' 等 {n} 處':' + {m} more','「我的鳥種清單」要用 eBird 金鑰才能下載，先在下面貼上金鑰。':'My checklist needs an eBird key to download the species list — paste one below first.','距離 {d} km · 點地名導航、點鳥名選 eBird 清單':'{d} km away · tap the place to navigate, a bird to pick an eBird checklist','{loc} · {n} 份清單有記錄':'{loc} · on {n} checklists','種':'spp.','左邊數字＝那份清單記錄了幾種鳥。點一下打開 eBird 清單。':'The number on the left is how many species that checklist has. Tap to open it on eBird.','讀取中…eBird 今天回應比較慢，再等一下':'Loading… eBird is slow right now, hang on','eBird 回應太慢（超過 60 秒），請稍後再試':'eBird took too long (over 60 s), please try again later','{label} 的資料沒有載入成功，所以這裡先不顯示任何鳥。':"Couldn't load data for {label}, so no birds are shown.",
  '讀取失敗':'Loading failed','（可能是網路問題，或瀏覽器擋下了連線）':' (network problem, or the browser blocked the connection)',
  '距離 {d} km · 點地名導航、點鳥名看 eBird 清單':'{d} km away · tap the place for directions, a bird for its eBird checklist',
  '鳥種（依數量排序）':'Species (by count)','數量':'Count','審核':'Review',' · {n} 筆回報':' · {n} reports',
@@ -348,7 +350,7 @@ const EN = {
  '這個範圍內目前沒有稀有鳥紀錄。試試把半徑或天數調大。':'No rare birds in this area right now. Try a larger radius or more days.',
  '【示範資料】':'[Demo data] ','【eBird 即時資料】':'[Live eBird data] ','全{r}：':'All of {r}: ',
  '{g} 種稀有鳥，{n} 筆紀錄':'{g} rare species, {n} reports','（已濾掉 {n} 筆看過的）':' ({n} already seen hidden)',
- ' · 點鳥種看雌雄照片':' · click a species for male/female photos','看原始紀錄':'View source',
+ ' · 點鳥種在地圖上標出地點':' · click a species to highlight it on the map','看原始紀錄':'View source',
  '載入照片中…':'Loading photos…','✓ 已在生涯紀錄':'✓ On your life list','✓ 我看過了':"✓ I've seen it",'eBird 鳥種頁':'eBird species page',
  '這個地區最近上傳的照片':'Recent photos from this region','更多照片':'More photos',
  '（Macaulay Library，含 eBird 清單附的照片）':' (Macaulay Library, incl. eBird checklist photos)',
@@ -753,8 +755,10 @@ function render(rows){
     </div>`).join('') : `<div class="empty">${tr('這個範圍內目前沒有稀有鳥紀錄。試試把半徑或天數調大。')}</div>`;
   const byRegion = $('scope').value === 'region' && region && !demo;
   if (byRegion && layer.getLayers().length) map.fitBounds(L.featureGroup(layer.getLayers()).getBounds().pad(.2), {maxZoom:11});
-  else if (demo && noCenter && layer.getLayers().length) map.fitBounds(L.featureGroup(layer.getLayers()).getBounds().pad(.3), {maxZoom:11});   // 第一次來看示範資料：直接拉近到那些點
-  status(`${demo?tr('【示範資料】'):tr('【eBird 即時資料】')}${byRegion ? tr('全{r}：', {r:region.name}) : ''}${tr('{g} 種稀有鳥，{n} 筆紀錄', {g:groups.length, n:rows.length})}${beforeAge<total?tr('（已濾掉 {n} 筆看過的）', {n:total-beforeAge}):''}${ageHidden ? tr('（圖例隱藏了 {n} 筆）', {n:ageHidden}) : ''}${hotHidden && hideHot.size ? tr('（熱度圖例隱藏了 {n} 個地點）', {n:hotHidden}) : ''}${tr(' · 點鳥種看雌雄照片')}`);
+  if (focusCode && markers[focusCode]) { focusSpecies(focusCode); document.querySelector(`.sp[data-code="${CSS.escape(focusCode)}"]`)?.classList.add('on'); }   // 重新整理資料後保留目前的聚焦
+  else focusSpecies(null);
+  if (demo && noCenter && layer.getLayers().length && !byRegion) map.fitBounds(L.featureGroup(layer.getLayers()).getBounds().pad(.3), {maxZoom:11});   // 第一次來看示範資料：直接拉近到那些點
+  status(`${demo?tr('【示範資料】'):tr('【eBird 即時資料】')}${byRegion ? tr('全{r}：', {r:region.name}) : ''}${tr('{g} 種稀有鳥，{n} 筆紀錄', {g:groups.length, n:rows.length})}${beforeAge<total?tr('（已濾掉 {n} 筆看過的）', {n:total-beforeAge}):''}${ageHidden ? tr('（圖例隱藏了 {n} 筆）', {n:ageHidden}) : ''}${hotHidden && hideHot.size ? tr('（熱度圖例隱藏了 {n} 個地點）', {n:hotHidden}) : ''}${tr(' · 點鳥種在地圖上標出地點')}`);
   if (scopeNote) { scopeNote = false; $('status').textContent = tr('已切回「以中心點畫圓」，顯示新位置附近的鳥。') + ' ' + $('status').textContent; }
   loadThumbs();
 }
@@ -795,6 +799,25 @@ async function loadThumbs(){
     try { const t = await taxon(img.dataset.sci); if (t.sq) img.src = t.sq; } catch {}
   }
 }
+// ===== 聚焦單一鳥種：地圖上只亮出有這種鳥的地點，其他淡掉 =====
+let focusCode = null;
+function focusSpecies(code){
+  focusCode = code && markers[code] ? code : null;
+  const on = new Set(focusCode ? markers[focusCode] : []);
+  layer.eachLayer(m => { if (!m.setStyle) return;
+    if (m._r0 == null) m._r0 = m.getRadius();
+    if (!focusCode) { m.setStyle({opacity:1, fillOpacity:.9, weight:2}); m.setRadius(m._r0); }
+    else if (on.has(m)) { m.setStyle({opacity:1, fillOpacity:.95, weight:3}); m.setRadius(m._r0 + 3); m.bringToFront(); }
+    else { m.setStyle({opacity:.25, fillOpacity:.12, weight:1}); m.setRadius(m._r0); } });
+  let chip = $('focusChip');
+  if (!chip) { chip = document.createElement('div'); chip.id = 'focusChip'; chip.className = 'focus-chip';
+    L.DomEvent.disableClickPropagation(chip); map.getContainer().appendChild(chip); }
+  if (!focusCode) { chip.hidden = true; return; }
+  const g = groups.find(x => x.code === focusCode);
+  chip.innerHTML = `${tr('只顯示')} <b>${esc(g ? g.com : '')}</b> · ${tr('{n} 個地點', {n:on.size})} <button type="button">${tr('✕ 顯示全部')}</button>`;
+  chip.querySelector('button').onclick = () => { document.querySelectorAll('.sp.on').forEach(x => { x.classList.remove('on'); x.querySelector('.detail')?.remove(); }); focusSpecies(null); };
+  chip.hidden = false;
+}
 async function showDetail(row, g){
   let d = row.querySelector('.detail');
   if (d) { d.remove(); return; }
@@ -834,9 +857,21 @@ $('list').addEventListener('click', e => {
   if (th) { const g = groups.find(x => x.code === th.closest('.sp').dataset.code); return openThumb(th.dataset.sci, g ? g.com : ''); }
   if (e.target.closest('.detail')) return;
   const row = e.target.closest('.sp'); if (!row) return;
-  document.querySelectorAll('.sp.on').forEach(x=>x.classList.remove('on')); row.classList.add('on');
+  if (row.classList.contains('on')) {          // 再點一次同一種鳥：收起照片、地圖恢復全部顯示
+    row.classList.remove('on'); row.querySelector('.detail')?.remove(); focusSpecies(null); return;
+  }
+  document.querySelectorAll('.sp.on').forEach(x => { x.classList.remove('on'); x.querySelector('.detail')?.remove(); }); row.classList.add('on');
   const g = groups.find(x=>x.code===row.dataset.code);
-  const ms = markers[g.code] || [], mk = ms.find(m => { const ll = m.getLatLng(); return ll.lat === g.near.lat && ll.lng === g.near.lng; }) || ms[0]; let opened = false;   // 打開「飛過去的那個點」的視窗
+  focusSpecies(g.code);
+  const ms = markers[g.code] || [];
+  if (ms.length > 1) {                          // 好幾個地點：把它們全部框進畫面，讓使用者自己挑
+    map.closePopup();
+    map.flyToBounds(L.featureGroup(ms).getBounds().pad(.25), {maxZoom:13, duration:1.2});
+    showDetail(row, {code:g.spCode, sci:g.sci, reg:g.near.subnational1Code || g.near.countryCode})
+      .then(() => { if (row.querySelector('.detail')) row.scrollIntoView({behavior:'smooth', block:'nearest'}); });
+    return;
+  }
+  const mk = ms.find(m => { const ll = m.getLatLng(); return ll.lat === g.near.lat && ll.lng === g.near.lng; }) || ms[0]; let opened = false;   // 打開「飛過去的那個點」的視窗
   const openIt = () => { if (!opened && mk) { opened = true; mk.openPopup(); } };
   map.once('moveend', openIt); setTimeout(openIt, 2500);      // 等地圖飛到定點才打開，小視窗才會自動挪到看得到的位置
   map.flyTo([g.near.lat, g.near.lng], 13, {duration:1.2});   // 限制飛行時間，免得還沒飛到就被打開的視窗打斷
