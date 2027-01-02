@@ -520,7 +520,16 @@ map.on('popupopen', async e => {
 });
 const me = L.circleMarker([center.lat, center.lng], {radius:8, color:'#fff', weight:3, fillColor:'#2a6df4', fillOpacity:1}).addTo(map);
 const ring = L.circle([center.lat, center.lng], {radius:$('dist').value*1000, color:'#2a6df4', weight:1, fill:false, dashArray:'4 6'}).addTo(map);
-map.on('click', e => { if (pickMode) return pickAt(e.latlng); setCenter(e.latlng.lat, e.latlng.lng, tr('地圖上選的點')); });
+// 有視窗開著時，點地圖空白處只是關掉視窗，不要順便把中心點搬過去
+let hadPopup = false;
+map.on('preclick', () => { hadPopup = !!document.querySelector('.leaflet-popup'); });
+map.on('click', e => {
+  if (pickMode) return pickAt(e.latlng);
+  if (hadPopup) { hadPopup = false; return; }
+  const hd = document.querySelector('header');
+  if (hd.classList.contains('open')) { $('toolsBtn').click(); return; }   // 手機的篩選面板開著：先收起來
+  setCenter(e.latlng.lat, e.latlng.lng, tr('地圖上選的點'));
+});
 let pickMode = false, pinMark = null;
 L.DomEvent.disableClickPropagation($('pickHint'));
 
@@ -944,7 +953,12 @@ document.querySelectorAll('#legend [data-hot]').forEach(b => {
     if (lastRaw.length) render(lastRaw); };
 });
 $('chkClose').onclick = () => $('chkDlg').close();
-$('chkDlg').onclick = e => { if (e.target === $('chkDlg')) $('chkDlg').close(); };
+// 所有彈出視窗：點視窗外面的空白處就關掉（用座標判斷，點到視窗內側留白不會誤關）
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => {
+  if (e.target !== d) return;
+  const r = d.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+}));
 $('back').onchange = () => { store.set('back', $('back').value); load(); };
 const applyScope = () => { const r = $('scope').value === 'region';
   $('distWrap').style.display = r ? 'none' : ''; ring.setStyle({opacity: r || (noCenter && !demo) ? 0 : 1}); };
